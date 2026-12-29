@@ -1,0 +1,2 @@
+Verilog RTL comparing baseline and low-power designs through functional checks, switching activity, and Yosys synthesis reports.
+verilog low-power-vlsi rtl-design operand-isolation switching-activity yosys iverilog verilator

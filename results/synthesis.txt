@@ -1,0 +1,23 @@
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+isolate0 | 370 generic cells
+  $_ANDNOT_ 97
+  $_AND_ 55
+  $_NAND_ 25
+  $_NOR_ 12
+  $_NOT_ 7
+  $_ORNOT_ 10
+  $_OR_ 37
+  $_SDFFE_PP0P_ 16
+  $_XNOR_ 25
+  $_XOR_ 86
+isolate1 | 386 generic cells
+  $_ANDNOT_ 105
+  $_AND_ 9
+  $_NAND_ 23
+  $_NOR_ 51
+  $_NOT_ 7
+  $_ORNOT_ 10
+  $_OR_ 54
+  $_SDFFE_PP0P_ 16
+  $_XNOR_ 25
+  $_XOR_ 86

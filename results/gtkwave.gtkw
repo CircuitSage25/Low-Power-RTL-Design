@@ -1,0 +1,29 @@
+[size] 1490 431
+[pos] 20 20
+*-13.99296911 48000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[timestart] 0
+[sst_width] 1
+[signals_width] 316
+[sst_expanded] 0
+@200
+-Stimulus
+@28
+top.clk
+@28
+top.reset
+@28
+top.enable
+@22
+top.a[7:0]
+@22
+top.b[7:0]
+@200
+-Products and outputs
+@22
+top.raw_product[15:0]
+@22
+top.gated_product[15:0]
+@22
+top.baseline[15:0]
+@22
+top.isolated[15:0]

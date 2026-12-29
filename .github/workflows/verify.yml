@@ -1,0 +1,37 @@
+name: Simulation and evidence
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y g++ perl make git yosys iverilog
+      - run: python -m pip install -r requirements.txt
+      - run: python3 scripts/check.py
+      - name: Run regression
+        shell: bash
+        run: |
+          make verify
+          diff -u results/summary.txt build/summary.txt
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat build/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation
+          retention-days: 7
+          path: |
+            build/*.log
+            build/*.txt
+            build/*.vcd
+            build/*.dat
+            build/*.raw

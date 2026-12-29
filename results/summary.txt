@@ -1,0 +1,8 @@
+ACTIVITY 0/16 enabled | baseline=30623 isolated=0
+ACTIVITY 4/16 enabled | baseline=30623 isolated=9252
+ACTIVITY 8/16 enabled | baseline=30623 isolated=16764
+ACTIVITY 12/16 enabled | baseline=30623 isolated=24392
+ACTIVITY 16/16 enabled | baseline=30623 isolated=30623
+PASS multiply | 65536 byte pairs | 86027 checked cycles | 5 activity profiles
+MATCH Icarus and Verilator summaries
+DETECTED product mismatch
