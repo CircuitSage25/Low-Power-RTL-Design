@@ -35,15 +35,18 @@ flowchart LR
 
 The compile-time parameter `ISOLATE` selects the datapath. A clock enable prevents the output register from updating. Operand isolation also limits activity before that register. No logic is inserted into the clock path.
 
-The reference sums shifted partial products. The bench checks all 65,536 byte pairs, directed reset and hold cases, then repeats one deterministic stream of 4,096 pairs at five duty cycles. Enabled cycles are consecutive within each 16-cycle block. A negative control flips the isolated output in the comparison path during idle.
+The reference sums shifted partial products. The bench checks all 65,536 byte pairs, directed reset and hold cases, then repeats one deterministic stream of 4,096 pairs across six patterns. Five group the active cycles at the start of a 16-cycle block. The sixth alternates on and off. A [separate Python model](scripts/verify.py) rebuilds the stream and checks both transition counts for every pattern. A negative control flips the isolated output in the comparison path during idle.
 
 | Enabled cycles | Baseline flips | Isolated flips | Reduction |
 |---:|---:|---:|---:|
 | 0 / 16 | 30,623 | 0 | 100% |
 | 4 / 16 | 30,623 | 9,252 | 69.8% |
-| 8 / 16 | 30,623 | 16,764 | 45.3% |
+| 8 / 16, grouped | 30,623 | 16,764 | 45.3% |
+| 8 / 16, alternating | 30,623 | 27,262 | 11.0% |
 | 12 / 16 | 30,623 | 24,392 | 20.3% |
 | 16 / 16 | 30,623 | 30,623 | 0% |
+
+**Why the pattern matters.** At the same 50% duty cycle, grouping active cycles cuts sampled transitions by 45.3%, while alternating cuts them by 11.0%. Each return to idle forces the isolated product back to zero.
 
 Each count sums `popcount(current_product XOR previous_product)` once per cycle, starting at zero. Yosys 0.52 produced 370 generic cells for the baseline and 386 for the isolated variant. Isolation adds logic and can increase activity when enable alternates frequently.
 
@@ -55,7 +58,9 @@ ACTIVITY 4/16 enabled | baseline=30623 isolated=9252
 ACTIVITY 8/16 enabled | baseline=30623 isolated=16764
 ACTIVITY 12/16 enabled | baseline=30623 isolated=24392
 ACTIVITY 16/16 enabled | baseline=30623 isolated=30623
-PASS multiply | 65536 byte pairs | 86027 checked cycles | 5 activity profiles
+ACTIVITY alternating 8/16 | baseline=30623 isolated=27262
+PASS multiply | 65536 byte pairs | 90124 checked cycles | 6 activity profiles
+MATCH independent transition counts for 6 profiles
 MATCH Icarus and Verilator summaries
 DETECTED product mismatch
 ```

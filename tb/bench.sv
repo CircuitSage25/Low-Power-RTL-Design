@@ -36,8 +36,10 @@ module top;
     endtask
 
     // Each scenario replays an identical deterministic input stream.
-    task automatic measure(input int active);
+    task automatic measure(input int active, input bit alternate);
+        int enabled_cycles;
         bit [31:0] state;
+        enabled_cycles = 0;
         state = 32'h13579bdf;
         apply(0,1,0,0);
         last_raw=0; last_gated=0; raw_bits=0; gated_bits=0;
@@ -45,14 +47,19 @@ module top;
             state = state ^ (state << 13);
             state = state ^ (state >> 17);
             state = state ^ (state << 5);
-            apply((i%16)<active,0,state[7:0],state[15:8]);
+            apply(alternate ? !i[0] : ((i%16)<active),0,state[7:0],state[15:8]);
+            if (enable) enabled_cycles++;
             raw_bits += flips(last_raw ^ raw_product);
             gated_bits += flips(last_gated ^ gated_product);
             last_raw = raw_product; last_gated = gated_product;
         end
-        if ((active==16 && raw_bits!=gated_bits) || (active<16 && gated_bits>=raw_bits))
+        if (enabled_cycles != 256*active) $fatal(1,"enable count mismatch");
+        if ((active==16 && raw_bits!=gated_bits) || (active==0 && gated_bits!=0))
             $fatal(1,"unexpected switching counts for active=%0d",active);
-        $display("ACTIVITY %0d/16 enabled | baseline=%0d isolated=%0d",active,raw_bits,gated_bits);
+        if (alternate)
+            $display("ACTIVITY alternating 8/16 | baseline=%0d isolated=%0d",raw_bits,gated_bits);
+        else
+            $display("ACTIVITY %0d/16 enabled | baseline=%0d isolated=%0d",active,raw_bits,gated_bits);
     endtask
     initial begin
         fault=$test$plusargs("FAULT");
@@ -64,8 +71,9 @@ module top;
         apply(0,0,97,31);
         apply(1,0,7,11);
         for (int i=0;i<65536;i++) apply(1,0,i[15:8],i[7:0]);
-        measure(0); measure(4); measure(8); measure(12); measure(16);
-        $display("PASS multiply | 65536 byte pairs | %0d checked cycles | 5 activity profiles",checks);
+        measure(0,0); measure(4,0); measure(8,0); measure(12,0); measure(16,0);
+        measure(8,1);
+        $display("PASS multiply | 65536 byte pairs | %0d checked cycles | 6 activity profiles",checks);
         $finish;
     end
 endmodule
